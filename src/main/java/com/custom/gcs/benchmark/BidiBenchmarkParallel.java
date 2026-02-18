@@ -217,12 +217,17 @@ public class BidiBenchmarkParallel extends Configured implements Tool {
                             Stats open, Stats read, Stats total) {
         try (PrintWriter pw = new PrintWriter(new FileWriter(path, true))) {
             if (new File(path).length() == 0) {
-                pw.println("Timestamp,Label,InitFsPerIter,Iterations,Threads,Open_P50,Open_P99,Read_P50,Read_P99,Total_P50,Total_P90,Total_P99,Max_Total");
+              // CHANGE 1: Update Header to include Open_P90 and Read_P90
+              pw.println("Timestamp,Label,InitFsPerIter,Iterations,Threads,Open_P50,Open_P90,Open_P99,Read_P50,Read_P90,Read_P99,Total_P50,Total_P90,Total_P99,Max_Total");
             }
-            pw.printf("%s,%s,%b,%d,%d,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f%n",
-                    Instant.now().toString(), label, initPerIter, iterations, PARALLEL_FILES,
-                    open.p50, open.p99, read.p50, read.p99,
-                    total.p50, total.p90, total.p99, total.max);
+        
+            // CHANGE 2: Update printf to include open.p90 and read.p90
+            pw.printf("%s,%s,%b,%d,%d,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f%n",
+                Instant.now().toString(), label, initPerIter, iterations, 
+                /* Threads=1 for single, PARALLEL_FILES for parallel */ 1, 
+                open.p50, open.p90, open.p99,   // Added open.p90
+                read.p50, read.p90, read.p99,   // Added read.p90
+                total.p50, total.p90, total.p99, total.max);
             System.out.println("Summary appended to: " + path);
         } catch (IOException e) {
             System.err.println("Failed to write to summary CSV: " + e.getMessage());
